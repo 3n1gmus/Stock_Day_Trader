@@ -1,0 +1,22 @@
+name: Dynamic Stock Scanner
+on:
+  schedule:
+    - cron: '*/30 14-21 * * 1-5' # Runs every 30 mins during US market hours
+  workflow_dispatch: # Allows manual "Run" button
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: pip install yfinance pandas_ta requests pandas lxml
+      - name: Run Bot
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python main.py
